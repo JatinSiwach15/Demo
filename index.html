@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Hostel Assistant</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+/* CHAT CONTAINER */
+.chat-container {
+    width: 650px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.15);
+}
+
+/* HEADER */
+.chat-header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18px;
+    position: relative;
+}
+
+/* DASHBOARD BUTTON */
+.dashboard-btn {
+    position: absolute;
+    right: 15px;
+    top: 12px;
+    background: #1abc9c;
+    border: none;
+    padding: 6px 12px;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+/* CHAT BOX */
+.chat-box {
+    height: 450px;
+    padding: 15px;
+    overflow-y: auto;
+    font-size: 15px;
+}
+
+/* MESSAGES */
+.user, .bot {
+    margin: 10px 0;
+}
+
+.user { text-align: right; }
+.bot { text-align: left; }
+
+.user span,
+.bot span {
+    display: inline-block;
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 15px;
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+/* USER MESSAGE */
+.user span {
+    background: #3498db;
+    color: white;
+    border-bottom-right-radius: 5px;
+}
+
+/* BOT MESSAGE */
+.bot span {
+    background: #ecf0f1;
+    color: #2c3e50;
+    border-bottom-left-radius: 5px;
+}
+
+/* INPUT */
+.chat-input {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 10px;
+    font-size: 15px;
+}
+
+.chat-input button {
+    padding: 10px 15px;
+    background: #2ecc71;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background: white;
+    width: 50%;
+    max-width: 600px;
+    max-height: 80vh;      /* LIMIT HEIGHT */
+    margin: 8% auto;
+    padding: 20px;
+    border-radius: 10px;
+    position: relative;
+    overflow-y: auto;     /* ENABLE VERTICAL SCROLL */
+}
+
+
+
+.close-btn {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .chat-container {
+        width: 95%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        🤖 Smart Hostel Assistant
+        <button class="dashboard-btn" id="openDashboard">📊 Dashboard</button>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Ask about rooms, boys/girls hostel, mess...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- DASHBOARD MODAL -->
+<div id="dashboardModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h2>📊 Hostel Occupancy Dashboard</h2>
+        <canvas id="occupancyChart"></canvas>
+        <br><br>
+        <canvas id="blockChart"></canvas>
+    </div>
+</div>
+
+<script>
+const chatBox = document.getElementById("chatBox");
+let complaintId = 1001;
+
+/* HOSTEL DATA */
+const hostel = {
+    totalRooms: 100,
+    occupiedRooms: 78,
+    boys: { capacity: 120, occupied: 95 },
+    girls: { capacity: 80, occupied: 67 }
+};
+
+/* INITIAL BOT MESSAGE */
+botReply("Hello 👋 I can help with room availability, boys/girls hostel status, mess timings, and complaints.");
+
+/* SEND MESSAGE */
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const msg = input.value.trim().toLowerCase();
+    if (!msg) return;
+
+    userMessage(input.value);
+    input.value = "";
+
+    if (msg.includes("room")) {
+        botReply(
+            `🏠 Total Rooms: ${hostel.totalRooms}\n` +
+            `✅ Occupied: ${hostel.occupiedRooms}\n` +
+            `🟢 Vacant: ${hostel.totalRooms - hostel.occupiedRooms}`
+        );
+    }
+    else if (msg.includes("boys")) {
+        botReply(
+            `👦 Boys Hostel\n` +
+            `Capacity: ${hostel.boys.capacity}\n` +
+            `Occupied: ${hostel.boys.occupied}\n` +
+            `Vacant: ${hostel.boys.capacity - hostel.boys.occupied}`
+        );
+    }
+    else if (msg.includes("girls")) {
+        botReply(
+            `👧 Girls Hostel\n` +
+            `Capacity: ${hostel.girls.capacity}\n` +
+            `Occupied: ${hostel.girls.occupied}\n` +
+            `Vacant: ${hostel.girls.capacity - hostel.girls.occupied}`
+        );
+    }
+    else if (msg.includes("complaint")) {
+        complaintId++;
+        botReply(`📝 Complaint Registered\nComplaint ID: ${complaintId}`);
+    }
+    else if (msg.includes("mess")) {
+        botReply(
+            `🍽️ Mess Timings\n` +
+            `Breakfast: 7–9 AM\n` +
+            `Lunch: 1–2 PM\n` +
+            `Dinner: 8–9 PM`
+        );
+    }
+    else {
+        botReply("❓ Please ask about rooms, boys hostel, girls hostel, mess, or complaints.");
+    }
+}
+
+/* MESSAGE FUNCTIONS */
+function userMessage(text) {
+    chatBox.innerHTML += `<div class="user"><span>${text}</span></div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function botReply(text) {
+    setTimeout(() => {
+        chatBox.innerHTML += `<div class="bot"><span>${text}</span></div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }, 400);
+}
+
+/* MODAL LOGIC */
+const modal = document.getElementById("dashboardModal");
+document.getElementById("openDashboard").onclick = () => modal.style.display = "block";
+document.querySelector(".close-btn").onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+/* CHARTS */
+new Chart(document.getElementById("occupancyChart"), {
+    type: "doughnut",
+    data: {
+        labels: ["Occupied Rooms", "Vacant Rooms"],
+        datasets: [{
+            data: [hostel.occupiedRooms, hostel.totalRooms - hostel.occupiedRooms],
+            backgroundColor: ["#e74c3c", "#2ecc71"]
+        }]
+    }
+});
+
+new Chart(document.getElementById("blockChart"), {
+    type: "bar",
+    data: {
+        labels: ["Boys Hostel", "Girls Hostel"],
+        datasets: [{
+            label: "Occupied Students",
+            data: [hostel.boys.occupied, hostel.girls.occupied],
+            backgroundColor: ["#3498db", "#9b59b6"]
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
