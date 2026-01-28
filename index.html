@@ -3,150 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <title>Smart Hostel Assistant</title>
-
-<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f9;
+:root {
+    --dark: #4a4a4a;
+    --light: #ffffe3;
+    --border: #cbcbcb;
+    --accent: #6d8196;
 }
 
-/* CHAT CONTAINER */
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    margin: 0;
+    padding: 20px;
+    overflow-y: auto; /* PAGE SCROLL */
+}
+
+/* MAIN CONTAINER */
 .chat-container {
-    width: 650px;
-    margin: 30px auto;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    max-width: 720px;
+    margin: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--light);
+    display: flex;
+    flex-direction: column;
 }
 
 /* HEADER */
 .chat-header {
-    background: #2c3e50;
-    color: white;
-    padding: 15px;
-    text-align: center;
+    padding: 18px;
     font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
     position: relative;
 }
 
 /* DASHBOARD BUTTON */
 .dashboard-btn {
     position: absolute;
-    right: 15px;
-    top: 12px;
-    background: #1abc9c;
+    right: 18px;
+    top: 14px;
+    background: var(--accent);
+    color: var(--light);
     border: none;
-    padding: 6px 12px;
-    color: white;
+    padding: 6px 14px;
+    border-radius: 6px;
     cursor: pointer;
-    border-radius: 5px;
-    font-size: 14px;
 }
 
-/* CHAT BOX */
+/* CHAT AREA */
 .chat-box {
-    height: 450px;
-    padding: 15px;
-    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 520px;
+    overflow-y: auto; /* CHAT SCROLL */
+}
+
+/* MESSAGE BLOCKS */
+.msg {
+    max-width: 85%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
     font-size: 15px;
-}
-
-/* MESSAGES */
-.user, .bot {
-    margin: 10px 0;
-}
-
-.user { text-align: right; }
-.bot { text-align: left; }
-
-.user span,
-.bot span {
-    display: inline-block;
-    max-width: 75%;
-    padding: 10px 14px;
-    border-radius: 15px;
-    line-height: 1.4;
-    white-space: pre-line;
-}
-
-/* USER MESSAGE */
-.user span {
-    background: #3498db;
-    color: white;
-    border-bottom-right-radius: 5px;
+    line-height: 1.5;
 }
 
 /* BOT MESSAGE */
-.bot span {
-    background: #ecf0f1;
-    color: #2c3e50;
-    border-bottom-left-radius: 5px;
+.bot {
+    align-self: flex-start;
+    background: #ffffe3;
+}
+
+/* USER MESSAGE */
+.user {
+    align-self: flex-end;
+    background: #6d8196;
+    color: #ffffe3;
+}
+
+/* TYPING */
+.typing {
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* SUGGESTIONS */
+.suggestions {
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+}
+
+.suggestions button {
+    background: none;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
 }
 
 /* INPUT */
 .chat-input {
     display: flex;
-    padding: 10px;
-    border-top: 1px solid #ddd;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
 }
 
 .chat-input input {
     flex: 1;
-    padding: 10px;
-    font-size: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
 }
 
 .chat-input button {
-    padding: 10px 15px;
-    background: #2ecc71;
+    padding: 12px 20px;
+    background: var(--accent);
+    color: var(--light);
     border: none;
-    color: white;
+    border-radius: 8px;
     cursor: pointer;
-    font-size: 15px;
 }
 
-/* MODAL */
+/* DASHBOARD MODAL */
 .modal {
     display: none;
     position: fixed;
-    z-index: 999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.6);
+    inset: 0;
+    background: rgba(74,74,74,0.4);
 }
 
 .modal-content {
-    background: white;
-    width: 50%;
-    max-width: 600px;
-    max-height: 80vh;      /* LIMIT HEIGHT */
+    background: var(--light);
+    max-width: 560px;
     margin: 8% auto;
-    padding: 20px;
-    border-radius: 10px;
-    position: relative;
-    overflow-y: auto;     /* ENABLE VERTICAL SCROLL */
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
 }
-
-
 
 .close-btn {
-    position: absolute;
-    right: 15px;
-    top: 10px;
-    font-size: 26px;
+    float: right;
     cursor: pointer;
-}
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-    .chat-container {
-        width: 95%;
-    }
+    font-size: 22px;
 }
 </style>
 </head>
@@ -156,137 +167,121 @@ body {
 <div class="chat-container">
     <div class="chat-header">
         🤖 Smart Hostel Assistant
-        <button class="dashboard-btn" id="openDashboard">📊 Dashboard</button>
+        <button class="dashboard-btn" id="openDashboard">Dashboard</button>
     </div>
 
     <div class="chat-box" id="chatBox"></div>
 
+    <div class="suggestions">
+        <button onclick="quickAsk('room availability')">Room Availability</button>
+        <button onclick="quickAsk('boys hostel')">Boys Hostel</button>
+        <button onclick="quickAsk('girls hostel')">Girls Hostel</button>
+        <button onclick="quickAsk('mess timings')">Mess Timings</button>
+        <button onclick="quickAsk('register complaint')">Register Complaint</button>
+    </div>
+
     <div class="chat-input">
-        <input type="text" id="userInput" placeholder="Ask about rooms, boys/girls hostel, mess...">
+        <input id="userInput" placeholder="Type your query..." />
         <button onclick="sendMessage()">Send</button>
     </div>
 </div>
 
-<!-- DASHBOARD MODAL -->
-<div id="dashboardModal" class="modal">
+<!-- DASHBOARD -->
+<div class="modal" id="dashboard">
     <div class="modal-content">
         <span class="close-btn">&times;</span>
-        <h2>📊 Hostel Occupancy Dashboard</h2>
-        <canvas id="occupancyChart"></canvas>
-        <br><br>
-        <canvas id="blockChart"></canvas>
+        <h3>📊 Hostel Occupancy</h3>
+        <canvas id="roomChart"></canvas>
     </div>
 </div>
 
 <script>
 const chatBox = document.getElementById("chatBox");
+const hostel = { total: 100, occupied: 78 };
 let complaintId = 1001;
+const complaints = [];
+let typingEl;
 
-/* HOSTEL DATA */
-const hostel = {
-    totalRooms: 100,
-    occupiedRooms: 78,
-    boys: { capacity: 120, occupied: 95 },
-    girls: { capacity: 80, occupied: 67 }
-};
+/* INIT */
+addBot("Hello 👋 I can help you with hostel information, mess timings, and complaints.");
 
-/* INITIAL BOT MESSAGE */
-botReply("Hello 👋 I can help with room availability, boys/girls hostel status, mess timings, and complaints.");
+function quickAsk(text) {
+    document.getElementById("userInput").value = text;
+    sendMessage();
+}
 
-/* SEND MESSAGE */
 function sendMessage() {
     const input = document.getElementById("userInput");
     const msg = input.value.trim().toLowerCase();
     if (!msg) return;
 
-    userMessage(input.value);
+    addUser(input.value);
     input.value = "";
 
-    if (msg.includes("room")) {
-        botReply(
-            `🏠 Total Rooms: ${hostel.totalRooms}\n` +
-            `✅ Occupied: ${hostel.occupiedRooms}\n` +
-            `🟢 Vacant: ${hostel.totalRooms - hostel.occupiedRooms}`
-        );
+    showTyping();
+    setTimeout(() => processMessage(msg), 600);
+}
+
+function processMessage(msg) {
+    removeTyping();
+
+    if (msg.match(/room|availability|vacant/)) {
+        addBot(`Rooms Status\nTotal: ${hostel.total}\nOccupied: ${hostel.occupied}\nVacant: ${hostel.total - hostel.occupied}`);
     }
     else if (msg.includes("boys")) {
-        botReply(
-            `👦 Boys Hostel\n` +
-            `Capacity: ${hostel.boys.capacity}\n` +
-            `Occupied: ${hostel.boys.occupied}\n` +
-            `Vacant: ${hostel.boys.capacity - hostel.boys.occupied}`
-        );
+        addBot("Boys Hostel\nCapacity: 120\nOccupied: 95\nVacant: 25");
     }
     else if (msg.includes("girls")) {
-        botReply(
-            `👧 Girls Hostel\n` +
-            `Capacity: ${hostel.girls.capacity}\n` +
-            `Occupied: ${hostel.girls.occupied}\n` +
-            `Vacant: ${hostel.girls.capacity - hostel.girls.occupied}`
-        );
+        addBot("Girls Hostel\nCapacity: 80\nOccupied: 67\nVacant: 13");
+    }
+    else if (msg.includes("mess")) {
+        addBot("Mess Timings\nBreakfast: 7–9 AM\nLunch: 1–2 PM\nDinner: 8–9 PM");
     }
     else if (msg.includes("complaint")) {
         complaintId++;
-        botReply(`📝 Complaint Registered\nComplaint ID: ${complaintId}`);
-    }
-    else if (msg.includes("mess")) {
-        botReply(
-            `🍽️ Mess Timings\n` +
-            `Breakfast: 7–9 AM\n` +
-            `Lunch: 1–2 PM\n` +
-            `Dinner: 8–9 PM`
-        );
+        complaints.push({ id: complaintId, status: "Pending" });
+        addBot(`Complaint Registered\nID: ${complaintId}\nStatus: Pending`);
     }
     else {
-        botReply("❓ Please ask about rooms, boys hostel, girls hostel, mess, or complaints.");
+        addBot("Please ask about rooms, hostels, mess, or complaints.");
     }
 }
 
-/* MESSAGE FUNCTIONS */
-function userMessage(text) {
-    chatBox.innerHTML += `<div class="user"><span>${text}</span></div>`;
+function addUser(text) {
+    chatBox.innerHTML += `<div class="msg user">${text}</div>`;
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-function botReply(text) {
-    setTimeout(() => {
-        chatBox.innerHTML += `<div class="bot"><span>${text}</span></div>`;
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }, 400);
+function addBot(text) {
+    chatBox.innerHTML += `<div class="msg bot">${text}</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-/* MODAL LOGIC */
-const modal = document.getElementById("dashboardModal");
+function showTyping() {
+    typingEl = document.createElement("div");
+    typingEl.className = "typing";
+    typingEl.innerText = "Assistant is typing...";
+    chatBox.appendChild(typingEl);
+}
+
+function removeTyping() {
+    if (typingEl) typingEl.remove();
+}
+
+/* DASHBOARD */
+const modal = document.getElementById("dashboard");
 document.getElementById("openDashboard").onclick = () => modal.style.display = "block";
 document.querySelector(".close-btn").onclick = () => modal.style.display = "none";
-window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
 
-/* CHARTS */
-new Chart(document.getElementById("occupancyChart"), {
+/* CHART */
+new Chart(document.getElementById("roomChart"), {
     type: "doughnut",
     data: {
-        labels: ["Occupied Rooms", "Vacant Rooms"],
+        labels: ["Occupied", "Vacant"],
         datasets: [{
-            data: [hostel.occupiedRooms, hostel.totalRooms - hostel.occupiedRooms],
-            backgroundColor: ["#e74c3c", "#2ecc71"]
+            data: [78, 22],
+            backgroundColor: ["#6d8196", "#cbcbcb"]
         }]
-    }
-});
-
-new Chart(document.getElementById("blockChart"), {
-    type: "bar",
-    data: {
-        labels: ["Boys Hostel", "Girls Hostel"],
-        datasets: [{
-            label: "Occupied Students",
-            data: [hostel.boys.occupied, hostel.girls.occupied],
-            backgroundColor: ["#3498db", "#9b59b6"]
-        }]
-    },
-    options: {
-        scales: {
-            y: { beginAtZero: true }
-        }
     }
 });
 </script>
